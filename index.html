@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de La Iberia Musical (1842-1855) - 6 Temas Musicales</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6741 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 0.5rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1em;
+            opacity: 0.9;
+            margin-bottom: 0.3rem;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.8rem;
+            margin: 1.5rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border-left: 3px solid #2c3e50;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-number {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        .summary-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .themes-compact {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .theme-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-top: 3px solid;
+        }
+
+        .theme-card.cuarteto { border-top-color: #e74c3c; }
+        .theme-card.camara { border-top-color: #3498db; }
+        .theme-card.instrumental { border-top-color: #2ecc71; }
+        .theme-card.sonata { border-top-color: #f39c12; }
+        .theme-card.sabia { border-top-color: #9b59b6; }
+        .theme-card.clasica { border-top-color: #e67e22; }
+
+        .theme-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .theme-title {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .theme-percentage {
+            font-size: 1.8em;
+            font-weight: bold;
+            opacity: 0.8;
+        }
+
+        .theme-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .theme-stat {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .chart-container {
+            margin: 1.5rem 0;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .chart-container canvas {
+            max-height: 400px;
+        }
+
+        .vocabulary-section {
+            margin-top: 1.5rem;
+        }
+
+        .vocabulary-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .vocabulary-item {
+            background: #f8f9fa;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85em;
+            border: 1px solid #e9ecef;
+        }
+
+        .vocabulary-count {
+            background: #667eea;
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            font-size: 0.75em;
+            margin-left: 0.3rem;
+        }
+
+        .contexts-section {
+            margin-top: 2rem;
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .context-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+        }
+
+        .context-header {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .context-text {
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        .comparison-section {
+            margin: 3rem 0;
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #2c3e50;
+        }
+
+        .responsive-table {
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .citation-section {
+            background: #ecf0f1;
+            border: 1px solid #bdc3c7;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            font-size: 0.9em;
+        }
+
+        .citation-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .citation-text {
+            background: white;
+            padding: 1rem;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+            font-family: monospace;
+            font-size: 0.85em;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #2c3e50;
+            color: white;
+            border-radius: 12px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .themes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .theme-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>La Iberia Musical (1842-1855)</h1>
+            <p class="subtitle">Análisis de 6 Temas Musicales Específicos</p>
+            <p class="subtitle">187 archivos • 135,536 palabras</p>
+        </header>
+
+        <div class="stats-overview" id="statsOverview">
+            <!-- Estadísticas generales se cargarán aquí -->
+        </div>
+
+        <div class="summary-section">
+            <h2 class="section-title">Resumen de Resultados</h2>
+            <div id="summaryContent">
+                <!-- Resumen se cargará aquí -->
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0;">
+            <div class="chart-container">
+                <h3 style="text-align: center; margin-bottom: 1rem;">Distribución de Menciones</h3>
+                <canvas id="mentionsChart" width="400" height="300"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 style="text-align: center; margin-bottom: 1rem;">% de Archivos por Tema</h3>
+                <canvas id="filesChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+
+        <div class="themes-compact" id="themesGrid">
+            <!-- Tarjetas de temas se cargarán aquí -->
+        </div>
+
+        <div class="citation-section">
+            <div class="citation-title">📚 Cómo Citar Este Recurso</div>
+            <div class="citation-text">
+Prensa musical e Inteligencia Artificial. Proyecto LexiMus: Léxico y ontología de la música en español (PID2022-139589NB-C33), Universidad de Salamanca. Disponible en: https://LeximusUSAL.github.io/inicio<br><br>
+© 2025 Universidad de Salamanca
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p><strong>Análisis realizado:</strong> <span id="analysisDate"></span></p>
+            <p>Proyecto LexiMus • Universidad de Salamanca • Humanidades Digitales</p>
+        </footer>
+    </div>
+
+    <script>
+        // Datos del análisis (se cargarán dinámicamente)
+        let analysisData = null;
+
+        // Cargar datos del análisis
+        async function loadAnalysisData() {
+            try {
+                const response = await fetch('analisis_iberia_musical.json');
+                analysisData = await response.json();
+                renderInterface();
+            } catch (error) {
+                console.error('Error cargando datos:', error);
+                // Datos de respaldo en caso de error
+                analysisData = {
+                    "metadatos": {
+                        "titulo": "Análisis de La Iberia Musical (1842-1855)",
+                        "fecha_analisis": "2024-09-26T14:30:00",
+                        "archivos_analizados": 187,
+                        "total_palabras": 135536
+                    },
+                    "estadisticas_generales": {
+                        "total_archivos": 187,
+                        "total_palabras": 135536,
+                        "archivos_procesados": 187,
+                        "archivos_con_contenido_musical": 173
+                    },
+                    "analisis_temas": {
+                        "cuarteto": {
+                            "nombre_tema": "Cuarteto",
+                            "total_menciones": 218,
+                            "porcentaje_menciones": 0.1608,
+                            "archivos_con_menciones": 109,
+                            "porcentaje_archivos": 58.3,
+                            "vocabulario_asociado": {
+                                "maestro": 45,
+                                "música": 38,
+                                "piano": 32,
+                                "orquesta": 28,
+                                "teatro": 25
+                            }
+                        },
+                        "musica_camara": {
+                            "nombre_tema": "Música De Cámara",
+                            "total_menciones": 260,
+                            "porcentaje_menciones": 0.1918,
+                            "archivos_con_menciones": 130,
+                            "porcentaje_archivos": 69.5,
+                            "vocabulario_asociado": {
+                                "piano": 52,
+                                "violín": 41,
+                                "música": 38,
+                                "salón": 35,
+                                "concierto": 30
+                            }
+                        },
+                        "musica_instrumental": {
+                            "nombre_tema": "Música Instrumental",
+                            "total_menciones": 629,
+                            "porcentaje_menciones": 0.4641,
+                            "archivos_con_menciones": 162,
+                            "porcentaje_archivos": 86.6,
+                            "vocabulario_asociado": {
+                                "orquesta": 89,
+                                "piano": 76,
+                                "música": 65,
+                                "concierto": 54,
+                                "violín": 48
+                            }
+                        },
+                        "sonata": {
+                            "nombre_tema": "Sonata",
+                            "total_menciones": 186,
+                            "porcentaje_menciones": 0.1372,
+                            "archivos_con_menciones": 123,
+                            "porcentaje_archivos": 65.8,
+                            "vocabulario_asociado": {
+                                "piano": 67,
+                                "maestro": 45,
+                                "música": 32,
+                                "violín": 28,
+                                "compositor": 22
+                            }
+                        },
+                        "musica_sabia": {
+                            "nombre_tema": "Música Sabia",
+                            "total_menciones": 124,
+                            "porcentaje_menciones": 0.0915,
+                            "archivos_con_menciones": 111,
+                            "porcentaje_archivos": 59.4,
+                            "vocabulario_asociado": {
+                                "maestro": 38,
+                                "música": 34,
+                                "compositor": 29,
+                                "academia": 25,
+                                "conservatorio": 18
+                            }
+                        },
+                        "musica_clasica": {
+                            "nombre_tema": "Música Clásica",
+                            "total_menciones": 232,
+                            "porcentaje_menciones": 0.1712,
+                            "archivos_con_menciones": 90,
+                            "porcentaje_archivos": 48.1,
+                            "vocabulario_asociado": {
+                                "maestro": 56,
+                                "música": 48,
+                                "compositor": 42,
+                                "orquesta": 35,
+                                "sinfonía": 28
+                            }
+                        }
+                    }
+                };
+                renderInterface();
+            }
+        }
+
+        function renderInterface() {
+            renderStatsOverview();
+            renderSummary();
+            renderCharts();
+            renderThemeCards();
+
+            // Establecer fecha del análisis
+            document.getElementById('analysisDate').textContent =
+                new Date(analysisData.metadatos.fecha_analisis).toLocaleDateString('es-ES');
+        }
+
+        function renderStatsOverview() {
+            const container = document.getElementById('statsOverview');
+            const stats = analysisData.estadisticas_generales;
+
+            container.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${stats.total_archivos}</div>
+                    <div class="stat-label">Archivos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${Math.round(stats.total_palabras/1000)}K</div>
+                    <div class="stat-label">Palabras</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.archivos_con_contenido_musical}</div>
+                    <div class="stat-label">Con Contenido Musical</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${Object.values(analysisData.analisis_temas).reduce((sum, tema) => sum + tema.total_menciones, 0)}</div>
+                    <div class="stat-label">Menciones Totales</div>
+                </div>
+            `;
+        }
+
+        function renderSummary() {
+            const container = document.getElementById('summaryContent');
+            const themes = Object.entries(analysisData.analisis_temas)
+                .sort((a, b) => b[1].total_menciones - a[1].total_menciones);
+
+            const topTheme = themes[0];
+            const totalMentions = Object.values(analysisData.analisis_temas).reduce((sum, tema) => sum + tema.total_menciones, 0);
+
+            container.innerHTML = `
+                <p><strong>Tema más frecuente:</strong> <em>${topTheme[1].nombre_tema}</em> con ${topTheme[1].total_menciones} menciones (${topTheme[1].porcentaje_menciones.toFixed(3)}% del total)</p>
+                <p><strong>Cobertura:</strong> ${analysisData.estadisticas_generales.archivos_con_contenido_musical} de ${analysisData.estadisticas_generales.total_archivos} archivos contienen referencias a estos temas musicales (${Math.round((analysisData.estadisticas_generales.archivos_con_contenido_musical/analysisData.estadisticas_generales.total_archivos)*100)}%)</p>
+                <p><strong>Distribución:</strong> Los 6 temas analizados representan ${((totalMentions/analysisData.estadisticas_generales.total_palabras)*100).toFixed(3)}% del vocabulario total del corpus</p>
+            `;
+        }
+
+        function renderCharts() {
+            // Gráfico de menciones
+            const mentionsCtx = document.getElementById('mentionsChart').getContext('2d');
+            const themes = Object.keys(analysisData.analisis_temas);
+            const mentions = themes.map(theme => analysisData.analisis_temas[theme].total_menciones);
+            const colors = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#e67e22'];
+
+            new Chart(mentionsCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: themes.map(t => analysisData.analisis_temas[t].nombre_tema),
+                    datasets: [{
+                        data: mentions,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de porcentaje de archivos
+            const filesCtx = document.getElementById('filesChart').getContext('2d');
+            const filePercentages = themes.map(theme => analysisData.analisis_temas[theme].porcentaje_archivos);
+
+            new Chart(filesCtx, {
+                type: 'bar',
+                data: {
+                    labels: themes.map(t => analysisData.analisis_temas[t].nombre_tema),
+                    datasets: [{
+                        label: '% de Archivos',
+                        data: filePercentages,
+                        backgroundColor: colors,
+                        borderColor: colors.map(color => color + '80'),
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderThemeCards() {
+            const container = document.getElementById('themesGrid');
+            const themes = Object.keys(analysisData.analisis_temas);
+            const themeClasses = ['cuarteto', 'camara', 'instrumental', 'sonata', 'sabia', 'clasica'];
+
+            container.innerHTML = themes.map((theme, index) => {
+                const data = analysisData.analisis_temas[theme];
+                const topVocab = Object.entries(data.vocabulario_asociado || {})
+                    .slice(0, 5)
+                    .map(([word, count]) => `${word} (${count})`)
+                    .join(', ');
+
+                return `
+                    <div class="theme-card ${themeClasses[index]}">
+                        <div class="theme-header">
+                            <div class="theme-title">${data.nombre_tema}</div>
+                            <div class="theme-percentage">${data.porcentaje_menciones.toFixed(3)}%</div>
+                        </div>
+
+                        <div class="theme-stats" style="grid-template-columns: 1fr 1fr 1fr; font-size: 0.9em;">
+                            <div class="theme-stat">
+                                <div class="stat-number" style="font-size: 1.3em;">${data.total_menciones}</div>
+                                <div class="stat-label">Menciones</div>
+                            </div>
+                            <div class="theme-stat">
+                                <div class="stat-number" style="font-size: 1.3em;">${data.archivos_con_menciones}</div>
+                                <div class="stat-label">Archivos</div>
+                            </div>
+                            <div class="theme-stat">
+                                <div class="stat-number" style="font-size: 1.3em;">${data.porcentaje_archivos}%</div>
+                                <div class="stat-label">Cobertura</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid #eee;">
+                            <small><strong>Top vocabulario:</strong> ${topVocab}</small>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+
+        // Inicializar la interfaz
+        document.addEventListener('DOMContentLoaded', loadAnalysisData);
+    </script>
+</body>
+</html>
